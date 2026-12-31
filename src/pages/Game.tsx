@@ -4,6 +4,8 @@ import { engine } from '../audio/engine';
 import { DEFAULT_KIT, midiToName } from '../music/theory';
 import { SYNTH_KEYS, synthKeyForMidi } from '../music/keyboardSongs';
 import { GAME_LEVEL_ORDER, GAME_SONGS, gameLevelInfo } from '../music/gameSongs';
+import { VoiceTracks } from '../components/VoiceTracks';
+import type { StudioAudioClip, StudioAudioClipRuntime } from '../types';
 
 const GAME_BEST_KEY = 'setka.game.v1';
 const HIT_WINDOW = 220;
@@ -112,13 +114,18 @@ function Stars({ value }: { value: number }) {
 
 interface GameProps {
   active: boolean;
+  /** Записи с микрофона и файлы: голос можно включить вместе с песней. */
+  audioClips: StudioAudioClipRuntime[];
+  onAddAudioClip: (clip: StudioAudioClipRuntime) => void;
+  onUpdateAudioClip: (id: string, patch: Partial<StudioAudioClip>) => void;
+  onRemoveAudioClip: (id: string) => void;
 }
 
 /**
  * Режим «Игра»: выбираешь песню, ноты падают сверху, как в пианоролле,
  * а в конце «Сетка» считает точность, аккуратность, промахи, серию и звёзды.
  */
-export function Game({ active }: GameProps) {
+export function Game({ active, audioClips, onAddAudioClip, onUpdateAudioClip, onRemoveAudioClip }: GameProps) {
   const [progress, setProgress] = useState<GameProgress>(loadProgress);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [phase, setPhase] = useState<'idle' | 'countdown' | 'playing' | 'result'>('idle');
@@ -655,6 +662,16 @@ export function Game({ active }: GameProps) {
           </div>
         </>
       )}
+
+      <VoiceTracks
+        clips={audioClips}
+        active={active}
+        loopActive={active && runActive}
+        onAdd={onAddAudioClip}
+        onUpdate={onUpdateAudioClip}
+        onRemove={onRemoveAudioClip}
+        testPrefix="game"
+      />
     </div>
   );
 }

@@ -495,6 +495,10 @@ export function App() {
             onOpenStudio={openStudio}
             vocalProgress={vocalProgress}
             onVocalResult={handleVocalResult}
+            audioClips={audioClips}
+            onAddAudioClip={addAudioClip}
+            onUpdateAudioClip={updateAudioClip}
+            onRemoveAudioClip={removeAudioClip}
           />
         </div>
         <div className="tab-panel" hidden={tab !== 'practice'}>
@@ -545,7 +549,13 @@ export function App() {
           <Generator onLoadInStudio={handleLoadGenerated} />
         </div>
         <div className="tab-panel" hidden={tab !== 'game'}>
-          <Game active={tab === 'game'} />
+          <Game
+            active={tab === 'game'}
+            audioClips={audioClips}
+            onAddAudioClip={addAudioClip}
+            onUpdateAudioClip={updateAudioClip}
+            onRemoveAudioClip={removeAudioClip}
+          />
         </div>
       </main>
 

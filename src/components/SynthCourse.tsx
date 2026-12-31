@@ -10,6 +10,8 @@ import {
   synthKeyForMidi,
   type SongNote,
 } from '../music/keyboardSongs';
+import { VoiceTracks } from './VoiceTracks';
+import type { StudioAudioClip, StudioAudioClipRuntime } from '../types';
 
 const PROGRESS_KEY = 'setka.synthCourse.v1';
 const HIT_WINDOW = 280;
@@ -92,13 +94,18 @@ function isTypingTarget(target: EventTarget | null): boolean {
 interface SynthCourseProps {
   /** Открыта ли вкладка «Уроки»: клавиатура работает только на ней. */
   active: boolean;
+  /** Записи с микрофона и файлы: голос можно включить вместе с песней. */
+  audioClips: StudioAudioClipRuntime[];
+  onAddAudioClip: (clip: StudioAudioClipRuntime) => void;
+  onUpdateAudioClip: (id: string, patch: Partial<StudioAudioClip>) => void;
+  onRemoveAudioClip: (id: string) => void;
 }
 
 /**
  * Курс синтезатора через клавиатуру компьютера: 15 песен, три шага проверки
  * и оценка точности. Ноты падают по вертикали, как в пианоролле.
  */
-export function SynthCourse({ active }: SynthCourseProps) {
+export function SynthCourse({ active, audioClips, onAddAudioClip, onUpdateAudioClip, onRemoveAudioClip }: SynthCourseProps) {
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const [selectedId, setSelectedId] = useState<string>(SYNTH_SONGS[0].id);
   const [stageIndex, setStageIndex] = useState(0);
@@ -593,6 +600,16 @@ export function SynthCourse({ active }: SynthCourseProps) {
           </p>
         </div>
       </div>
+
+      <VoiceTracks
+        clips={audioClips}
+        active={active}
+        loopActive={active && (runActive || demoPlaying)}
+        onAdd={onAddAudioClip}
+        onUpdate={onUpdateAudioClip}
+        onRemove={onRemoveAudioClip}
+        testPrefix="synth"
+      />
     </section>
   );
 }

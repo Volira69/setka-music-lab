@@ -18,7 +18,7 @@ import { LessonVisual } from '../components/LessonVisual';
 import { formatDuration } from '../music/generator';
 import { VocalPractice } from '../components/VocalPractice';
 import { SynthCourse } from '../components/SynthCourse';
-import type { VocalPracticeResult } from '../types';
+import type { StudioAudioClip, StudioAudioClipRuntime, VocalPracticeResult } from '../types';
 
 interface LessonsProps {
   completed: string[];
@@ -27,12 +27,28 @@ interface LessonsProps {
   active: boolean;
   vocalProgress: Record<string, VocalPracticeResult>;
   onVocalResult: (lessonId: string, goodMs: number) => void;
+  /** Записи с микрофона и файлы: голос можно включить вместе с песней курса. */
+  audioClips: StudioAudioClipRuntime[];
+  onAddAudioClip: (clip: StudioAudioClipRuntime) => void;
+  onUpdateAudioClip: (id: string, patch: Partial<StudioAudioClip>) => void;
+  onRemoveAudioClip: (id: string) => void;
 }
 
 const TOTAL = LESSONS.length;
 const LEVEL_WORDS: Record<string, string> = { base: 'базовых', mid: 'средних', advanced: 'продвинутых', recording: 'по записи и гитаре', vocal: 'по вокалу' };
 
-export function Lessons({ completed, onToggleComplete, onOpenStudio, active, vocalProgress, onVocalResult }: LessonsProps) {
+export function Lessons({
+  completed,
+  onToggleComplete,
+  onOpenStudio,
+  active,
+  vocalProgress,
+  onVocalResult,
+  audioClips,
+  onAddAudioClip,
+  onUpdateAudioClip,
+  onRemoveAudioClip,
+}: LessonsProps) {
   const firstIncomplete = useMemo(() => LESSONS.find((lesson) => !completed.includes(lesson.id)), [completed]);
   const completedCount = useMemo(() => LESSONS.filter((lesson) => completed.includes(lesson.id)).length, [completed]);
   const progressPercent = Math.round((completedCount / TOTAL) * 100);
@@ -255,7 +271,13 @@ export function Lessons({ completed, onToggleComplete, onOpenStudio, active, voc
         </div>
       </section>
 
-      <SynthCourse active={active} />
+      <SynthCourse
+        active={active}
+        audioClips={audioClips}
+        onAddAudioClip={onAddAudioClip}
+        onUpdateAudioClip={onUpdateAudioClip}
+        onRemoveAudioClip={onRemoveAudioClip}
+      />
 
       <div className="lessons-layout">
         <aside className="lesson-rail card" aria-label="Список уроков">

@@ -1427,6 +1427,21 @@
   user-select: none;
 }
 
+/* Голосовая дорожка в «Игре» и курсе: волна только для вида, без перетаскивания. */
+.voice-tracks {
+  margin-top: 18px;
+}
+
+.voice-clip .audio-wave,
+.voice-wave {
+  cursor: default;
+  touch-action: auto;
+}
+
+.voice-clip .audio-clip-actions {
+  flex-wrap: wrap;
+}
+
 .audio-wave-bar {
   flex: 1 1 0;
   min-width: 1px;
