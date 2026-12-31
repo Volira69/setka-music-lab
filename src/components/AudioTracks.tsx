@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { Check, Loader2, Mic, Square, Trash2, Upload, Volume2, VolumeX, X } from 'lucide-react';
+import { Check, Loader2, Mic, Play, Square, Trash2, Upload, Volume2, VolumeX, X } from 'lucide-react';
 import type { StudioAudioClip, StudioAudioClipRuntime } from '../types';
 import { engine } from '../audio/engine';
 import { computePeaks, saveClipBlob } from '../lib/audioStore';
+import { playClipSet, stopClipPlayback } from '../lib/clipPlayer';
 
 interface AudioTracksProps {
   clips: StudioAudioClipRuntime[];
@@ -225,6 +226,37 @@ function ClipCard({ clip, index, loopSeconds, onUpdate, onRemove }: ClipCardProp
   const trimEnd = clampNumber(clip.trimEnd, trimStart + minGap, Math.max(trimStart + minGap, clip.duration));
   const startMax = Math.max(0.5, loopSeconds);
   const clipped = trimEnd - trimStart;
+  const [solo, setSolo] = useState(false);
+  const soloTimerRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (soloTimerRef.current) window.clearTimeout(soloTimerRef.current);
+    };
+  }, []);
+
+  /** Прослушать дорожку отдельно от лупа и остальных записей. */
+  const toggleSolo = () => {
+    if (solo) {
+      if (soloTimerRef.current) window.clearTimeout(soloTimerRef.current);
+      stopClipPlayback();
+      setSolo(false);
+      return;
+    }
+    const buffer = clip.buffer;
+    if (!buffer) return;
+    if (soloTimerRef.current) window.clearTimeout(soloTimerRef.current);
+    const ok = playClipSet([{ buffer, trimStart: clip.trimStart, trimEnd: clip.trimEnd, gain: clip.gain }], {
+      onEnd: () => {
+        if (soloTimerRef.current) window.clearTimeout(soloTimerRef.current);
+        setSolo(false);
+      },
+    });
+    if (ok) {
+      setSolo(true);
+      soloTimerRef.current = window.setTimeout(() => setSolo(false), Math.max(0.1, clipped) * 1000 + 600);
+    }
+  };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const rect = waveRef.current?.getBoundingClientRect();
@@ -273,6 +305,18 @@ function ClipCard({ clip, index, loopSeconds, onUpdate, onRemove }: ClipCardProp
           {formatSeconds(clipped)} из {formatSeconds(clip.duration)}
         </span>
         <div className="audio-clip-actions">
+          <button
+            type="button"
+            className={`track-mute ${solo ? '' : 'is-muted'}`}
+            onClick={toggleSolo}
+            disabled={!clip.buffer}
+            aria-pressed={solo}
+            title={solo ? 'Остановить прослушивание' : 'Прослушать дорожку отдельно'}
+            data-testid={`clip-solo-${index}`}
+          >
+            {solo ? <Square size={12} fill="currentColor" /> : <Play size={13} fill="currentColor" />}
+            <span>{solo ? 'Стоп' : 'Прослушать'}</span>
+          </button>
           <button
             type="button"
             className={`track-mute ${clip.mute ? 'is-muted' : ''}`}

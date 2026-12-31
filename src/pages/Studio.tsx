@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
 import { Check, Download, Minus, MoveHorizontal, Play, Plus, Sparkles, Square, Volume1, Volume2, VolumeX } from 'lucide-react';
 import { engine } from '../audio/engine';
+import { stopClipPlayback } from '../lib/clipPlayer';
 import { downloadMidi } from '../audio/midi';
 import { downloadBlob, safeFileName } from '../audio/wav';
 import { useEngineState, usePlayhead } from '../audio/hooks';
@@ -284,6 +285,15 @@ export function Studio({
     setDrumOnly(false);
     drumOnlyPrevRef.current = null;
   }, [loadNonce]);
+
+  // Отдельное прослушивание дорожки уступает место лупу и выключается при уходе с вкладки.
+  useEffect(() => {
+    if (isPlaying) stopClipPlayback();
+  }, [isPlaying]);
+
+  useEffect(() => {
+    if (!active) stopClipPlayback();
+  }, [active]);
 
   // Клавиатура-пианино: клавиши A–K играют ноты лидом или басом, пока открыта вкладка «Студия».
   useEffect(() => {
